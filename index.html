@@ -86,6 +86,8 @@
       geoStop();
     } else if (e.data.cps === 'camOpen') {
       camOpen(e);
+    } else if (e.data.cps === 'waCreate' || e.data.cps === 'waGet') {
+      waRun(e);
     } else if (e.data.cps === 'camClose') {
       camClose();
     } else if (e.data.cps === 'openUrl') {
@@ -129,7 +131,7 @@
     if (!cam.box) {
       var box = camEl('div', 'position:fixed;inset:0;z-index:50;background:rgba(8,20,36,.92);display:flex;align-items:center;justify-content:center;padding:16px;font:14px system-ui,sans-serif');
       var card = camEl('div', 'background:#fff;border-radius:16px;padding:16px;width:min(680px,100%);box-shadow:0 10px 40px rgba(0,0,0,.4)');
-      card.appendChild(camEl('div', 'font-weight:800;font-size:17px;color:#12345A;margin-bottom:10px', '📷 Drop-off photo'));
+      var ttl = camEl('div', 'font-weight:800;font-size:17px;color:#12345A;margin-bottom:10px', ''); card.appendChild(ttl);
       var view = camEl('div', 'position:relative;background:#0b1a2c;border-radius:12px;overflow:hidden;aspect-ratio:4/3');
       var vid = camEl('video', 'width:100%;height:100%;object-fit:cover;display:block'); vid.autoplay = true; vid.muted = true; vid.setAttribute('playsinline', '');
       view.appendChild(vid); view.appendChild(camEl('span', 'position:absolute;top:8px;left:10px;color:#fff;background:rgba(220,38,38,.85);font-size:11px;font-weight:800;border-radius:4px;padding:2px 6px', '● LIVE'));
@@ -145,24 +147,29 @@
       var bs = camEl('button', 'flex:2;height:46px;border-radius:10px;border:0;background:#12345A;color:#fff;font-weight:700;font-size:15px;cursor:pointer', '📸 Take photo');
       btns.appendChild(bx); btns.appendChild(bs); card.appendChild(btns); box.appendChild(card);
       document.body.appendChild(box);
-      cam.box = box; cam.vid = vid; cam.sel = sel; cam.msg = msg; cam.snap = bs;
+      cam.box = box; cam.ttl = ttl; cam.vid = vid; cam.sel = sel; cam.msg = msg; cam.snap = bs;
       bx.onclick = function () { camClose(); camReply({ cps: 'camCancel' }); };
       sel.onchange = function () { camStart(sel.value); };
       bs.onclick = camSnap;
     }
+    cam.facing = e.data.facing === 'user' ? 'user' : '';
+    cam.key = cam.facing ? 'cps_cam_user' : 'cps_cam';
+    cam.ttl.textContent = String(e.data.title || '📷 Drop-off photo').slice(0, 60);
+    cam.vid.style.transform = cam.facing ? 'scaleX(-1)' : '';
     cam.box.style.display = 'flex'; cam.msg.textContent = '';
-    var saved = ''; try { saved = localStorage.getItem('cps_cam') || ''; } catch (x) {}
+    var saved = ''; try { saved = localStorage.getItem(cam.key) || ''; } catch (x) {}
     camStart(saved);
   }
   function camTracksOff() { if (cam.stream) { try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} cam.stream = null; } if (cam.vid) cam.vid.srcObject = null; }
   function camStart(id) {
     camTracksOff(); cam.snap.disabled = true; cam.msg.style.color = '#5A6B7D'; cam.msg.textContent = 'Opening the camera… click Allow if the browser asks.';
     var v = id ? { deviceId: { exact: id }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    if (!id && cam.facing) v.facingMode = 'user';
     navigator.mediaDevices.getUserMedia({ video: v, audio: false }).then(function (st) {
       if (!cam.box || cam.box.style.display === 'none') { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       cam.stream = st; cam.vid.srcObject = st; try { cam.vid.play(); } catch (x) {}
       var tr = st.getVideoTracks()[0], cur = (tr && tr.getSettings ? tr.getSettings().deviceId : '') || id || '';
-      try { if (cur) localStorage.setItem('cps_cam', cur); } catch (x) {}
+      try { if (cur) localStorage.setItem(cam.key, cur); } catch (x) {}
       cam.snap.disabled = false; cam.msg.textContent = '';
       navigator.mediaDevices.enumerateDevices().then(function (ds) {
         var cs = ds.filter(function (d) { return d.kind === 'videoinput'; });
@@ -171,7 +178,7 @@
         cam.sel.parentNode.style.display = cs.length > 1 ? 'flex' : 'none';
       }).catch(function () {});
     }).catch(function (err) {
-      if (id && err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) { try { localStorage.removeItem('cps_cam'); } catch (x) {} camStart(''); return; }
+      if (id && err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) { try { localStorage.removeItem(cam.key); } catch (x) {} camStart(''); return; }
       camClose(); camReply({ cps: 'camErr', name: (err && err.name) || 'Error' });
     });
   }
@@ -185,6 +192,27 @@
     camClose(); camReply({ cps: 'camPhoto', dataUrl: data });
   }
   function camClose() { camTracksOff(); if (cam.box) cam.box.style.display = 'none'; }
+
+  /* ── FINGERPRINT / FACE UNLOCK ng phone (WebAuthn): dito lang gumagana, hindi sa loob ng Google iframe ── */
+  function b64u(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(t) { t = String(t).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var s = atob(t), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function waRun(e) {
+    var src = e.source, origin = e.origin, d = e.data;
+    var reply = function (m) { try { src.postMessage(m, origin); } catch (x) {} };
+    if (!window.PublicKeyCredential || !navigator.credentials) return reply({ cps: 'waErr', name: 'nosupport' });
+    var ch = new Uint8Array(32); crypto.getRandomValues(ch);
+    if (d.cps === 'waCreate') {
+      var uid = new TextEncoder().encode(String(d.user || 'emp').slice(0, 60));
+      navigator.credentials.create({ publicKey: { challenge: ch, rp: { name: 'Kylypso Attendance' }, user: { id: uid, name: String(d.name || d.user || 'Employee').slice(0, 60), displayName: String(d.name || 'Employee').slice(0, 60) },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' } } })
+        .then(function (c) { reply({ cps: 'waCreated', id: b64u(c.rawId) }); }, function (err) { reply({ cps: 'waErr', name: (err && err.name) || 'Error' }); });
+    } else {
+      var ids = (d.ids || []).slice(0, 10).map(function (x) { return { type: 'public-key', id: unb64u(x) }; });
+      navigator.credentials.get({ publicKey: { challenge: ch, allowCredentials: ids, userVerification: 'required', timeout: 60000 } })
+        .then(function (c) { reply({ cps: 'waOk', id: b64u(c.rawId) }); }, function (err) { reply({ cps: 'waErr', name: (err && err.name) || 'Error' }); });
+    }
+  }
 
   /* Panatilihing bukas ang screen habang nagde-deliver */
   var wake = null;
