@@ -86,10 +86,14 @@
       geoStop();
     } else if (e.data.cps === 'camOpen') {
       camOpen(e);
+    } else if (e.data.cps === 'saveImage') {
+      // i-download ang larawan (hal. Schedule) — dito sa labas ng Google iframe
+      var du = String(e.data.dataUrl || ''), nm = String(e.data.name || 'image.png').replace(/[^\w.\-]/g, '_').slice(0, 80);
+      if (/^data:image\/png;base64,/.test(du)) { var a = document.createElement('a'); a.href = du; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); }
     } else if (e.data.cps === 'waCreate' || e.data.cps === 'waGet') {
       waRun(e);
     } else if (e.data.cps === 'camClose') {
-      camClose();
+      camClose(); if (e.data.off) camTracksOff();
     } else if (e.data.cps === 'openUrl') {
       // email / tawag / text mula sa app: buksan dito sa labas ng Google iframe (doon ito hinaharang)
       var u = String(e.data.url || '');
@@ -134,7 +138,8 @@
       var ttl = camEl('div', 'font-weight:800;font-size:17px;color:#12345A;margin-bottom:10px', ''); card.appendChild(ttl);
       var view = camEl('div', 'position:relative;background:#0b1a2c;border-radius:12px;overflow:hidden;aspect-ratio:4/3');
       var vid = camEl('video', 'width:100%;height:100%;object-fit:cover;display:block'); vid.autoplay = true; vid.muted = true; vid.setAttribute('playsinline', '');
-      view.appendChild(vid); view.appendChild(camEl('span', 'position:absolute;top:8px;left:10px;color:#fff;background:rgba(220,38,38,.85);font-size:11px;font-weight:800;border-radius:4px;padding:2px 6px', '● LIVE'));
+      var cd = camEl('div', 'position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6)', '');
+      view.appendChild(vid); view.appendChild(cd); view.appendChild(camEl('span', 'position:absolute;top:8px;left:10px;color:#fff;background:rgba(220,38,38,.85);font-size:11px;font-weight:800;border-radius:4px;padding:2px 6px', '● LIVE'));
       card.appendChild(view);
       var row = camEl('div', 'display:flex;align-items:center;gap:10px;margin:12px 0');
       row.appendChild(camEl('label', 'font-weight:600;color:#5A6B7D', 'Camera'));
@@ -147,17 +152,23 @@
       var bs = camEl('button', 'flex:2;height:46px;border-radius:10px;border:0;background:#12345A;color:#fff;font-weight:700;font-size:15px;cursor:pointer', '📸 Take photo');
       btns.appendChild(bx); btns.appendChild(bs); card.appendChild(btns); box.appendChild(card);
       document.body.appendChild(box);
-      cam.box = box; cam.ttl = ttl; cam.vid = vid; cam.sel = sel; cam.msg = msg; cam.snap = bs;
+      cam.box = box; cam.ttl = ttl; cam.cd = cd; cam.vid = vid; cam.sel = sel; cam.msg = msg; cam.snap = bs;
       bx.onclick = function () { camClose(); camReply({ cps: 'camCancel' }); };
+      vid.addEventListener('playing', function () { camCountdown(); });
       sel.onchange = function () { camStart(sel.value); };
       bs.onclick = camSnap;
     }
     cam.facing = e.data.facing === 'user' ? 'user' : '';
+    cam.keep = !!e.data.keep; cam.count = Math.max(0, Math.min(5, Number(e.data.countdown) || 0)); cam.max = Math.max(480, Math.min(1920, Number(e.data.max) || 1920));
+    clearTimeout(cam.offT); clearInterval(cam.cdT); cam.cd.style.display = 'none';
     cam.key = cam.facing ? 'cps_cam_user' : 'cps_cam';
     cam.ttl.textContent = String(e.data.title || '📷 Drop-off photo').slice(0, 60);
     cam.vid.style.transform = cam.facing ? 'scaleX(-1)' : '';
     cam.box.style.display = 'flex'; cam.msg.textContent = '';
     var saved = ''; try { saved = localStorage.getItem(cam.key) || ''; } catch (x) {}
+    if (cam.stream && cam.stream.active && cam.streamKey === cam.key) {   // naka-bukas pa ang camera (kiosk): walang delay
+      cam.vid.srcObject = cam.stream; try { cam.vid.play(); } catch (x) {} cam.snap.disabled = false; camCountdown(); return;
+    }
     camStart(saved);
   }
   function camTracksOff() { if (cam.stream) { try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} cam.stream = null; } if (cam.vid) cam.vid.srcObject = null; }
@@ -167,7 +178,7 @@
     if (!id && cam.facing) v.facingMode = 'user';
     navigator.mediaDevices.getUserMedia({ video: v, audio: false }).then(function (st) {
       if (!cam.box || cam.box.style.display === 'none') { st.getTracks().forEach(function (t) { t.stop(); }); return; }
-      cam.stream = st; cam.vid.srcObject = st; try { cam.vid.play(); } catch (x) {}
+      cam.stream = st; cam.streamKey = cam.key; cam.vid.srcObject = st; try { cam.vid.play(); } catch (x) {}
       var tr = st.getVideoTracks()[0], cur = (tr && tr.getSettings ? tr.getSettings().deviceId : '') || id || '';
       try { if (cur) localStorage.setItem(cam.key, cur); } catch (x) {}
       cam.snap.disabled = false; cam.msg.textContent = '';
@@ -182,16 +193,29 @@
       camClose(); camReply({ cps: 'camErr', name: (err && err.name) || 'Error' });
     });
   }
+  /* Kiosk: kusang kukuha pagkatapos ng 2…1 (pwedeng pindutin agad ang Take photo) */
+  function camCountdown() {
+    clearInterval(cam.cdT); if (!cam.count || !cam.box || cam.box.style.display === 'none' || !cam.vid.videoWidth) return;
+    var n = cam.count; cam.cd.textContent = n; cam.cd.style.display = 'flex';
+    cam.cdT = setInterval(function () { n--; if (n <= 0) { clearInterval(cam.cdT); cam.cd.style.display = 'none'; camSnap(); } else cam.cd.textContent = n; }, 700);
+  }
   function camSnap() {
+    clearInterval(cam.cdT); if (cam.cd) cam.cd.style.display = 'none';
+    if (!cam.box || cam.box.style.display === 'none') return;
     var v = cam.vid, w = v.videoWidth, h = v.videoHeight;
     if (!w || !h) { cam.msg.style.color = '#B42318'; cam.msg.textContent = 'The camera is not ready yet. Wait a second.'; return; }
-    var sc = Math.min(1, 1920 / Math.max(w, h)), cv = document.createElement('canvas');
+    var sc = Math.min(1, (cam.max || 1920) / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
     cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
     var data = cv.toDataURL('image/jpeg', 0.9);
     camClose(); camReply({ cps: 'camPhoto', dataUrl: data });
   }
-  function camClose() { camTracksOff(); if (cam.box) cam.box.style.display = 'none'; }
+  function camClose() {
+    clearInterval(cam.cdT);
+    if (cam.box) cam.box.style.display = 'none';
+    if (cam.keep && cam.stream) { clearTimeout(cam.offT); cam.offT = setTimeout(camTracksOff, 120000); return; }   // kiosk: panatilihing bukas nang 2 minuto
+    camTracksOff();
+  }
 
   /* ── FINGERPRINT / FACE UNLOCK ng phone (WebAuthn): dito lang gumagana, hindi sa loob ng Google iframe ── */
   function b64u(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
