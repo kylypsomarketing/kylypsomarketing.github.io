@@ -1,5 +1,5 @@
 /* Shell lang ang kine-cache (hindi ang system mismo), para laging updated ang data mula sa Google. */
-const CACHE = 'cps-shell-v10';   /* v10: kiosk camera laging bukas + auto kuha, save image. v9: face attendance camera (front) + fingerprint (WebAuthn). v7: camera ng laptop + mabilis na GPS sa phone. v6: bagong Kylypso icon at pangalan — itaas ang numero tuwing papalitan ang icon o shell */
+const CACHE = 'cps-shell-v11';   /* v11: naaalala ang huling screen (login / home / page). v10: kiosk camera laging bukas + auto kuha, save image. v9: face attendance camera (front) + fingerprint (WebAuthn). v7: camera ng laptop + mabilis na GPS sa phone. v6: bagong Kylypso icon at pangalan — itaas ang numero tuwing papalitan ang icon o shell */
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.ico', './favicon-32.png'];
 
 /* ── Push notifications (Firebase Cloud Messaging) ── */
