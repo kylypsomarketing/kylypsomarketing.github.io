@@ -56,7 +56,7 @@
   /* ⬇️ PALITAN ITO ng /exec link ng Apps Script web app mo */
   var APP_URL = 'https://script.google.com/macros/s/AKfycbzZxRFKd7UZJlJh4vtJ5UlaRxBKVRDkss9xOgeYnDSAQkT2vSyNPu2VppmzD6FmpS8b/exec';
 
-  var TOKEN_KEY = 'cps_shell_token';
+  var TOKEN_KEY = 'cps_shell_token', VIEW_KEY = 'cps_shell_view';
   var TOKEN_RE = /^[a-f0-9]{32,80}$/;
   var frame = document.getElementById('app');
 
@@ -74,6 +74,9 @@
       try { (e.data.remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, e.data.token); } catch (x) {}
     } else if (e.data.cps === 'logout') {
       storeClear();
+    } else if (e.data.cps === 'view' && /^[A-Za-z0-9]{1,30}$/.test(String(e.data.v || ''))) {
+      /* huling screen (login / home / page) → pagbukas ulit ng app, doon din */
+      try { localStorage.setItem(VIEW_KEY, String(e.data.v)); } catch (x) {}
     } else if (e.data.cps === 'enablePush') {
       pushStart(true);
     } else if (e.data.cps === 'recStart') {
@@ -306,6 +309,8 @@
   function buildUrl() {
     var p = [], t = storeGet(), f = fcmGet();
     if (TOKEN_RE.test(t)) p.push('t=' + t);
+    var v = ''; try { v = localStorage.getItem(VIEW_KEY) || ''; } catch (x) {}
+    if (/^[A-Za-z0-9]{1,30}$/.test(v)) p.push('v=' + v);
     if (FCM_RE.test(f)) p.push('f=' + encodeURIComponent(f));
     if (pendingRoom) p.push('r=' + encodeURIComponent(pendingRoom));
     if (linkQ) { p.push(linkQ); linkQ = ''; }
