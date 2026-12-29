@@ -1,0 +1,5 @@
+# Kylypso Marketing — ok sa lahat ng search engine
+User-agent: *
+Allow: /
+
+Sitemap: https://kylypsomarketing.github.io/sitemap.xml
