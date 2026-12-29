@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kylypso Marketing | Meat Cutting Facility &amp; Meat Supplier in Mangaldan, Pangasinan</title>
+<meta name="description" content="NMIS-accredited meat cutting facility in Mangaldan, Pangasinan. Pork, beef, chicken, seafood and marinated products. Order online, free home delivery.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kylypsomarketing.github.io/">
+<!-- Google Search Console: ilagay dito ang verification tag na ibibigay ng Google, hal.
+<meta name="google-site-verification" content="XXXXXXXXXXXX"> -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kylypso Marketing">
+<meta property="og:title" content="Kylypso Marketing — Meat Cutting Facility in Mangaldan, Pangasinan">
+<meta property="og:description" content="NMIS-accredited meat cutting facility. Pork, beef, chicken, seafood and marinated products. Order online with free house-to-house delivery.">
+<meta property="og:url" content="https://kylypsomarketing.github.io/">
+<meta property="og:image" content="https://kylypsomarketing.github.io/kylypso-labeled-packs-coldroom-1200.webp">
+<meta property="og:locale" content="en_PH">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["LocalBusiness", "Store"],
+  "@id": "https://kylypsomarketing.github.io/#business",
+  "name": "Kylypso Marketing",
+  "alternateName": ["Kylypso", "Kylypso Marketing Mangaldan"],
+  "description": "NMIS-accredited meat cutting facility and meat supplier in Mangaldan, Pangasinan: pork, beef, chicken, seafood and marinated products for households, restaurants, hotels and caterers, with online ordering and free house-to-house delivery.",
+  "url": "https://kylypsomarketing.github.io/",
+  "logo": "https://kylypsomarketing.github.io/icon-512.png",
+  "image": ["https://kylypsomarketing.github.io/kylypso-labeled-packs-coldroom-1200.webp", "https://kylypsomarketing.github.io/kylypso-ppe-meat-cutter-1200.webp"],
+  "address": { "@type": "PostalAddress", "streetAddress": "Bari", "addressLocality": "Mangaldan", "addressRegion": "Pangasinan", "addressCountry": "PH" },
+  "areaServed": [{ "@type": "AdministrativeArea", "name": "Pangasinan" }, { "@type": "AdministrativeArea", "name": "Region I (Ilocos Region)" }],
+  "knowsAbout": ["Meat cutting", "Pork cuts", "Beef cuts", "Chicken", "Seafood", "Marinated meat", "HRC meat supply"]
+}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#011237">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kylypso">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #011237; overflow: hidden; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; opacity: 0; transition: opacity .25s; }
+  #app.ready { opacity: 1; }
+  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; font: 600 15px system-ui, sans-serif; }
+  #splash img { width: 120px; height: 120px; border-radius: 26px; }
+  #offline { display: none; position: fixed; inset: 0; background: #fff; color: #334155; font: 15px system-ui, sans-serif; align-items: center; justify-content: center; text-align: center; padding: 24px; flex-direction: column; gap: 14px; }
+  #pushBar { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; background: #011237; color: #fff; border-radius: 14px; padding: 12px 14px; font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.35); align-items: center; gap: 10px; }
+  #pushBar button { border: 0; border-radius: 10px; padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #pushGo { background: #22c55e; color: #052e16; }
+  #pushX { background: transparent; color: #cbd5e1; font-size: 20px !important; padding: 4px 8px !important; }
+  #offline button { background: #011237; color: #fff; border: 0; border-radius: 10px; padding: 12px 22px; font-size: 15px; font-weight: 600; }
+  #camBox { display: none; position: fixed; inset: 0; z-index: 50; background: #000; flex-direction: column; align-items: center; justify-content: center; }
+  #camVid { width: 100%; height: 100%; object-fit: cover; }
+  #camTitle { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: 0; right: 0; text-align: center; color: #fff; font: 700 16px system-ui, sans-serif; text-shadow: 0 1px 4px rgba(0,0,0,.7); padding: 0 16px; z-index: 2; }
+  #camCount { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #fff; font: 800 96px system-ui, sans-serif; text-shadow: 0 2px 12px rgba(0,0,0,.6); z-index: 2; pointer-events: none; }
+  #camBar { position: absolute; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-around; z-index: 2; }
+  #camShot { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; background: rgba(255,255,255,.35); cursor: pointer; }
+  #camCancel { width: 84px; background: rgba(0,0,0,.5); color: #fff; border: 0; border-radius: 10px; padding: 10px 0; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt="Kylypso Marketing logo">
+  <h1 style="margin:0;font:800 22px system-ui,sans-serif;letter-spacing:.3px">Kylypso Marketing</h1>
+  <p style="margin:0;font:500 13px/1.5 system-ui,sans-serif;color:#cbd5e1;text-align:center;max-width:320px;padding:0 16px">NMIS-accredited meat cutting facility · Bari, Mangaldan, Pangasinan<br>Pork · Beef · Chicken · Seafood · Marinated products</p>
+</div>
+<noscript>
+  <div style="position:relative;z-index:5;background:#fff;color:#111;font:15px/1.6 system-ui,sans-serif;padding:24px;max-width:760px;margin:0 auto">
+    <h1>Kylypso Marketing</h1>
+    <p>NMIS-accredited meat cutting facility in Bari, Mangaldan, Pangasinan, Philippines.</p>
+    <h2>What we offer</h2>
+    <ul><li>Pork, beef and chicken cuts — portioned and labeled with weight and price</li><li>Seafood and marinated products (tapa, tocino and more)</li><li>Retail orders for families and bulk supply for hotels, restaurants and caterers (HRC)</li><li>Online ordering with free house-to-house delivery</li></ul>
+    <p>Please turn on JavaScript to browse products and order online.</p>
+  </div>
+</noscript>
+<iframe id="app" allow="microphone; camera; clipboard-write; web-share"></iframe>
+<div id="offline"><div><b>Walang internet.</b><br>Kailangan ng connection para magamit ang system.</div><button onclick="load()">Subukan ulit</button></div>
+<div id="pushBar"><div id="pushMsg" style="flex:1"></div><button id="pushGo">I-on</button><button id="pushX" aria-label="Isara">&times;</button></div>
+<script>window.CPS_SHELL = { door: '' };</script>
+<script src="firebase-config.js"></script>
+<script src="app-shell.js"></script>
+</body>
+</html>
